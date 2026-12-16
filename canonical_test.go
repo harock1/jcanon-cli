@@ -53,3 +53,15 @@ func TestNormalizeNumber(t *testing.T) {
 		})
 	}
 }
+
+func TestCanonicalizeRejectsTrailingData(t *testing.T) {
+	if _, err := Canonicalize([]byte(`{"a":1} {"b":2}`)); err == nil {
+		t.Fatal(`expected trailing data error`)
+	}
+}
+
+func TestNormalizeNumberExpansionLimit(t *testing.T) {
+	if _, err := normalizeNumber(`1e10001`); err == nil {
+		t.Fatal(`expected expansion limit error`)
+	}
+}
