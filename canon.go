@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"strconv"
 	"strings"
 )
@@ -14,6 +15,13 @@ func Canonicalize(data []byte) ([]byte, error) {
 	var value any
 	if err := decoder.Decode(&value); err != nil {
 		return nil, fmt.Errorf(`decode: %w`, err)
+	}
+	var extra any
+	if err := decoder.Decode(&extra); err != io.EOF {
+		if err == nil {
+			return nil, fmt.Errorf(`decode: trailing JSON value`)
+		}
+		return nil, fmt.Errorf(`decode trailing data: %w`, err)
 	}
 	normalized, err := normalizeValue(value)
 	if err != nil {
